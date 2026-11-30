@@ -1354,12 +1354,12 @@ body.bw-mode .toolbar button.active:hover {
 <main class="page">
 
 
-    <h1 id="i18nTitle">
+    <h1>
         Gitaarhals Oefenkaart
     </h1>
 
 
-    <div id="i18nSubtitle" class="subtitle">
+    <div class="subtitle">
 
         Standaardstemming E – A – D – G – B – E · fret 0–12
 
@@ -1513,7 +1513,7 @@ body.bw-mode .toolbar button.active:hover {
     </div>
 
 
-    <div id="i18nHint" class="hint">
+    <div class="hint">
 
         Op kleinere schermen kun je horizontaal over de oefenkaart schuiven.
 
@@ -2561,9 +2561,9 @@ bwButton
 
                 blackAndWhite
 
-                    ? "◐ Kleur"
+                    ? "◐ " + ({nl:"Kleur",en:"Color",fr:"Couleur",de:"Farbe"}[localStorage.getItem("guitarLang")] || "Kleur")
 
-                    : "◐ Zwart-wit";
+                    : "◐ " + ({nl:"Zwart-wit",en:"Black & white",fr:"Noir et blanc",de:"Schwarz-Weiß"}[localStorage.getItem("guitarLang")] || "Zwart-wit");
 
 
 
@@ -2725,37 +2725,6 @@ drawFretboard();
 
 updateLegend();
 
-
-
-/* Language overlay: deliberately separate from the fretboard logic. */
-(function () {
-    const q = new URLSearchParams(location.search).get("lang");
-    const saved = localStorage.getItem("guitarLang");
-    const lang = ["nl","en","fr","de"].includes(q) ? q : (["nl","en","fr","de"].includes(saved) ? saved : "nl");
-    const x = {
-      nl:{title:"Gitaarhals Oefenkaart",sub:"Standaardstemming E – A – D – G – B – E · fret 0–12",all:"Alle noten",nat:"Hele noten",blank:"Blanco",bw:"Zwart-wit",color:"Kleur",print:"Afdrukken",back:"Terug",open:"Open",hint:"Op kleinere schermen kun je horizontaal over de oefenkaart schuiven.",a:"Lichte bolletjes = hele noten · donkere bolletjes = halve tonen",ab:"Enkele rand = hele noot · dubbele rand = halve noot",n:"Oefenkaart met alleen de hele noten",b:"Vul de juiste noot in · gouden rand = hele noot · bruine rand = halve noot",bb:"Vul de juiste noot in · enkele rand = hele noot · dubbele rand = halve noot"},
-      en:{title:"Guitar Fretboard Practice Map",sub:"Standard tuning E – A – D – G – B – E · frets 0–12",all:"All notes",nat:"Natural notes",blank:"Blank",bw:"Black & white",color:"Color",print:"Print",back:"Back",open:"Open",hint:"On smaller screens you can scroll horizontally across the practice map.",a:"Light circles = natural notes · dark circles = sharps",ab:"Single border = natural note · double border = sharp",n:"Practice map with natural notes only",b:"Fill in the correct note · gold border = natural note · brown border = sharp",bb:"Fill in the correct note · single border = natural note · double border = sharp"},
-      fr:{title:"Carte d’exercice du manche de guitare",sub:"Accordage standard E – A – D – G – B – E · frettes 0–12",all:"Toutes les notes",nat:"Notes naturelles",blank:"Blanc",bw:"Noir et blanc",color:"Couleur",print:"Imprimer",back:"Retour",open:"À vide",hint:"Sur les petits écrans, faites défiler horizontalement la carte d’exercice.",a:"Cercles clairs = notes naturelles · cercles foncés = dièses",ab:"Contour simple = note naturelle · contour double = dièse",n:"Carte d’exercice avec uniquement les notes naturelles",b:"Inscrivez la bonne note · contour doré = note naturelle · contour brun = dièse",bb:"Inscrivez la bonne note · contour simple = note naturelle · contour double = dièse"},
-      de:{title:"Gitarrengriffbrett-Übungskarte",sub:"Standardstimmung E – A – D – G – B – E · Bünde 0–12",all:"Alle Noten",nat:"Naturtöne",blank:"Leer",bw:"Schwarz-Weiß",color:"Farbe",print:"Drucken",back:"Zurück",open:"Leer",hint:"Auf kleineren Bildschirmen kannst du horizontal über die Übungskarte scrollen.",a:"Helle Kreise = Naturtöne · dunkle Kreise = Halbtöne",ab:"Einfacher Rand = Naturton · doppelter Rand = Halbton",n:"Übungskarte nur mit Naturtönen",b:"Trage die richtige Note ein · goldener Rand = Naturton · brauner Rand = Halbton",bb:"Trage die richtige Note ein · einfacher Rand = Naturton · doppelter Rand = Halbton"}
-    }[lang];
-    localStorage.setItem("guitarLang", lang); document.documentElement.lang=lang;
-    function set(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
-    set("i18nTitle",x.title); set("i18nSubtitle",x.sub); set("i18nHint",x.hint);
-    const modes=document.querySelectorAll("[data-mode]");
-    modes.forEach(b=>{if(b.dataset.mode==="all")b.textContent=x.all;if(b.dataset.mode==="natural")b.textContent=x.nat;if(b.dataset.mode==="blank")b.textContent=x.blank;});
-    set("printButton","⎙ "+x.print); set("backButton","← "+x.back);
-    document.title=x.title;
-    document.querySelectorAll(".fret-label").forEach(e=>{if(e.textContent.trim()==="Open")e.textContent=x.open;});
-    const legend=document.getElementById("legend");
-    const translateLegend=()=>{if(!legend)return;const t=legend.textContent.replace(/\s+/g," ").trim();
-      if(t.includes("Lichte bolletjes")||t.includes("Light circles")||t.includes("Cercles clairs")||t.includes("Helle Kreise")) legend.textContent=x.a;
-      else if(t.includes("Enkele rand")||t.includes("Single border")||t.includes("Contour simple")||t.includes("Einfacher Rand")) legend.textContent=(document.body.classList.contains("blank-mode")?x.bb:x.ab);
-      else if(t.includes("alleen de hele")||t.includes("natural notes only")||t.includes("uniquement les notes")||t.includes("nur mit Naturtönen")) legend.textContent=x.n;
-      else if(t.includes("Vul de juiste")||t.includes("Fill in")||t.includes("Inscrivez")||t.includes("Trage")) legend.textContent=document.body.classList.contains("bw")?x.bb:x.b;
-    };
-    translateLegend(); if(legend)new MutationObserver(translateLegend).observe(legend,{childList:true,characterData:true,subtree:true});
-    const bw=document.getElementById("bwButton"); if(bw)new MutationObserver(()=>{const t=bw.textContent;if(t.includes("Kleur")||t.includes("Color")||t.includes("Couleur")||t.includes("Farbe"))bw.textContent="◐ "+x.color;else if(t.includes("Zwart")||t.includes("Black")||t.includes("Noir")||t.includes("Schwarz"))bw.textContent="◐ "+x.bw;}).observe(bw,{childList:true,characterData:true,subtree:true});
-})();
 
 </script>
 
