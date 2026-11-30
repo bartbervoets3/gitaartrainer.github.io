@@ -1359,7 +1359,7 @@ body.bw-mode .toolbar button.active:hover {
     </h1>
 
 
-    <div class="subtitle">
+    <div id="subtitle" class="subtitle">
 
         Standaardstemming E – A – D – G – B – E · fret 0–12
 
@@ -1513,7 +1513,7 @@ body.bw-mode .toolbar button.active:hover {
     </div>
 
 
-    <div class="hint">
+    <div id="hint" class="hint">
 
         Op kleinere schermen kun je horizontaal over de oefenkaart schuiven.
 
@@ -2383,7 +2383,7 @@ function updateLegend() {
 
         legend.textContent =
 
-            "Oefenkaart met alleen de hele noten";
+            tr.legendNatural;
 
     }
 
@@ -2577,14 +2577,98 @@ bwButton
 
 /* =========================================================
    AFDRUKKEN
-   Werkt in een gewone browser, waaronder Android Chrome.
+
+   KODULAR:
+      stuur PRINT_PAGE
+
+   OUDERE APP INVENTOR BRIDGE:
+      stuur PRINT_PAGE
+
+   NORMALE BROWSER:
+      window.print()
 ========================================================= */
 
-function printPage() {
-    window.print();
-}
+printButton
+    .addEventListener(
 
-printButton.addEventListener("click", printPage);
+        "click",
+
+        () => {
+
+
+            /* =============================================
+               KODULAR WEBVIEWER
+            ============================================= */
+
+            if (
+
+                typeof window.Kodular
+                    !== "undefined"
+
+                &&
+
+                typeof window.Kodular
+                    .setWebViewString
+                    === "function"
+
+            ) {
+
+
+                window.Kodular
+                    .setWebViewString(
+
+                        "PRINT_PAGE"
+
+                    );
+
+
+                return;
+
+            }
+
+
+
+            /* =============================================
+               FALLBACK OUDERE WEBVIEW
+            ============================================= */
+
+            if (
+
+                typeof window.AppInventor
+                    !== "undefined"
+
+                &&
+
+                typeof window.AppInventor
+                    .setWebViewString
+                    === "function"
+
+            ) {
+
+
+                window.AppInventor
+                    .setWebViewString(
+
+                        "PRINT_PAGE"
+
+                    );
+
+
+                return;
+
+            }
+
+
+
+            /* =============================================
+               NORMALE BROWSER / PC
+            ============================================= */
+
+            window.print();
+
+        }
+
+    );
 
 
 
