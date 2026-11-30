@@ -1354,7 +1354,7 @@ body.bw-mode .toolbar button.active:hover {
 <main class="page">
 
 
-    <h1>
+    <h1 id="pageTitle">
         Gitaarhals Oefenkaart
     </h1>
 
@@ -1527,6 +1527,15 @@ body.bw-mode .toolbar button.active:hover {
 <script>
 
 "use strict";
+const requestedLang = new URLSearchParams(window.location.search).get("lang");
+const lang = ["nl","en","fr","de"].includes(requestedLang) ? requestedLang : (localStorage.getItem("guitarLang") || "nl");
+const T={
+nl:{title:"Gitaarhals Oefenkaart",subtitle:"Standaardstemming E – A – D – G – B – E · fret 0–12",all:"Alle noten",natural:"Hele noten",blank:"Blanco",bw:"Zwart-wit",color:"Kleur",print:"Afdrukken",back:"Terug",open:"Open",hint:"Op kleinere schermen kun je horizontaal over de oefenkaart schuiven.",a:"Lichte bolletjes = hele noten · donkere bolletjes = halve tonen",ab:"Enkele rand = hele noot · dubbele rand = halve noot",n:"Oefenkaart met alleen de hele noten",b:"Vul de juiste noot in · gouden rand = hele noot · bruine rand = halve noot",bb:"Vul de juiste noot in · enkele rand = hele noot · dubbele rand = halve noot"},
+en:{title:"Guitar Fretboard Practice Map",subtitle:"Standard tuning E – A – D – G – B – E · frets 0–12",all:"All notes",natural:"Natural notes",blank:"Blank",bw:"Black & white",color:"Color",print:"Print",back:"Back",open:"Open",hint:"On smaller screens you can scroll horizontally across the practice map.",a:"Light circles = natural notes · dark circles = sharps",ab:"Single border = natural note · double border = sharp",n:"Practice map with natural notes only",b:"Fill in the correct note · gold border = natural note · brown border = sharp",bb:"Fill in the correct note · single border = natural note · double border = sharp"},
+fr:{title:"Carte d’exercice du manche de guitare",subtitle:"Accordage standard E – A – D – G – B – E · frettes 0–12",all:"Toutes les notes",natural:"Notes naturelles",blank:"Blanc",bw:"Noir et blanc",color:"Couleur",print:"Imprimer",back:"Retour",open:"À vide",hint:"Sur les petits écrans, faites défiler horizontalement la carte d’exercice.",a:"Cercles clairs = notes naturelles · cercles foncés = dièses",ab:"Contour simple = note naturelle · contour double = dièse",n:"Carte d’exercice avec uniquement les notes naturelles",b:"Inscrivez la bonne note · contour doré = note naturelle · contour brun = dièse",bb:"Inscrivez la bonne note · contour simple = note naturelle · contour double = dièse"},
+de:{title:"Gitarrengriffbrett-Übungskarte",subtitle:"Standardstimmung E – A – D – G – B – E · Bünde 0–12",all:"Alle Noten",natural:"Naturtöne",blank:"Leer",bw:"Schwarz-Weiß",color:"Farbe",print:"Drucken",back:"Zurück",open:"Leer",hint:"Auf kleineren Bildschirmen kannst du horizontal über die Übungskarte scrollen.",a:"Helle Kreise = Naturtöne · dunkle Kreise = Halbtöne",ab:"Einfacher Rand = Naturton · doppelter Rand = Halbton",n:"Übungskarte nur mit Naturtönen",b:"Trage die richtige Note ein · goldener Rand = Naturton · brauner Rand = Halbton",bb:"Trage die richtige Note ein · einfacher Rand = Naturton · doppelter Rand = Halbton"}};
+const tr=T[lang]||T.nl; localStorage.setItem("guitarLang",lang); document.documentElement.lang=lang;
+
 
 
 /* =========================================================
@@ -2330,25 +2339,9 @@ function drawFretLabels() {
 ========================================================= */
 
 function updateLegend() {
-
-
-    if (
-
-        mode === "all"
-
-        &&
-
-        !blackAndWhite
-
-    ) {
-
-
-        legend.textContent =
-
-            "Lichte bolletjes = hele noten · " +
-
-            "donkere bolletjes = halve tonen";
-
+        if(mode === "all") legend.textContent = blackAndWhite ? tr.ab : tr.a;
+        else if(mode === "natural") legend.textContent = tr.n;
+        else legend.textContent = blackAndWhite ? tr.bb : tr.b;
     }
 
 
@@ -2383,7 +2376,7 @@ function updateLegend() {
 
         legend.textContent =
 
-            tr.legendNatural;
+            "Oefenkaart met alleen de hele noten";
 
     }
 
@@ -2715,6 +2708,13 @@ backButton
    INITIALISATIE
 ========================================================= */
 
+document.getElementById("pageTitle").textContent=tr.title;
+document.getElementById("subtitle").textContent=tr.subtitle;
+document.getElementById("hint").textContent=tr.hint;
+document.querySelector('[data-mode="all"]').textContent=tr.all;
+document.querySelector('[data-mode="natural"]').textContent=tr.natural;
+document.querySelector('[data-mode="blank"]').textContent=tr.blank;
+bwButton.textContent="◐ "+tr.bw; printButton.textContent="⎙ "+tr.print; backButton.textContent="← "+tr.back; document.title=tr.title;
 setupGrid();
 
 drawStringNames();
